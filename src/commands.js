@@ -1,24 +1,63 @@
-// Your bot's behaviour. Add commands here; grammY's docs (grammy.dev) cover
-// keyboards, sessions, files, inline queries and everything else.
 
-import { InlineKeyboard } from "grammy"
+import { InlineKeyboard } from "grammy";
 
 export function registerCommands(bot) {
-  bot.command("start", (ctx) =>
-    ctx.reply(`Hi ${ctx.from?.first_name ?? "there"}. I am alive and hosted on FadeHost. Send /help to see what I can do.`, {
-      reply_markup: new InlineKeyboard().text("Ping me", "ping"),
-    }),
-  )
 
-  bot.command("help", (ctx) =>
-    ctx.reply(["Commands:", "/start  say hello", "/help   this list", "/ping   check I am awake", "/id     show chat and user ids", "", "Send me any text and I echo it back."].join("\n")),
-  )
+  const mainMenu = () =>
+    new InlineKeyboard()
+      .text("🛒 خرید اشتراک", "buy")
+      .text("💎 تعرفه‌ها", "plans")
+      .row()
+      .text("👤 حساب کاربری", "account")
+      .text("🎧 پشتیبانی", "support");
 
-  bot.command("ping", (ctx) => ctx.reply("pong"))
+  const welcome =
+    "👑 به youshere VPN خوش آمدید!\n\n" +
+    "💙 سرویس موردنظر خود را از منوی زیر انتخاب کنید.";
 
-  bot.command("id", (ctx) => ctx.reply(`Chat id: ${ctx.chat.id}\nYour id: ${ctx.from?.id ?? "unknown"}`))
+  bot.command("start", async (ctx) => {
+    await ctx.reply(welcome, {
+      reply_markup: mainMenu()
+    });
+  });
 
-  bot.callbackQuery("ping", (ctx) => ctx.answerCallbackQuery({ text: "pong" }))
+  bot.callbackQuery("buy", async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await ctx.reply(
+      "🛒 بخش خرید اشتراک\n\n" +
+      "این بخش در حال آماده‌سازی است."
+    );
+  });
 
-  bot.on("message:text", (ctx) => ctx.reply(ctx.message.text))
+  bot.callbackQuery("plans", async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await ctx.reply(
+      "💎 تعرفه‌های youshere VPN\n\n" +
+      "تعرفه‌ها به‌زودی اعلام می‌شوند."
+    );
+  });
+
+  bot.callbackQuery("account", async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await ctx.reply(
+      "👤 حساب کاربری شما\n\n" +
+      `شناسه تلگرام: ${ctx.from.id}\n` +
+      "وضعیت اشتراک: هنوز اشتراکی ثبت نشده است."
+    );
+  });
+
+  bot.callbackQuery("support", async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await ctx.reply(
+      "🎧 پشتیبانی youshere VPN\n\n" +
+      "برای دریافت راهنمایی با پشتیبانی تماس بگیرید."
+    );
+  });
+
+  bot.command("help", async (ctx) => {
+    await ctx.reply(welcome, {
+      reply_markup: mainMenu()
+    });
+  });
+
 }
